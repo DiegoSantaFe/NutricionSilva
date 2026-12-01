@@ -171,8 +171,10 @@ Deno.serve(async request => {
     const service = site?.services.find((item:any)=>item.name===input.service && item.enabled!==false);
     const duration = Number(service?.duration);
     if (!Number.isInteger(duration) || duration <= 0) return out(409,{error:"Servicio no disponible."});
-    const alias = (await db("ns_payment_settings?select=alias&id=eq.1"))[0]?.alias;
-    if (typeof alias !== "string" || !alias.trim()) return out(503,{error:"Transferencias aún no disponibles."});
+    const paymentSettings = (await db("ns_payment_settings?select=alias,account_holder&id=eq.1"))[0];
+    const alias = paymentSettings?.alias;
+    const accountHolder = paymentSettings?.account_holder;
+    if (typeof alias !== "string" || !alias.trim() || typeof accountHolder !== "string" || !accountHolder.trim()) return out(503,{error:"Transferencias aún no disponibles."});
     const end = new Date(+start + duration*60000);
     const busy = await googleBusy(start,end).catch(()=>null);
     if (!busy) return out(503,{error:"No se pudo verificar Google Calendar."});
@@ -185,7 +187,7 @@ Deno.serve(async request => {
       p_site:input.site,p_service:input.service,p_start:input.start,p_full:input.full,p_method:"transfer",
       p_name:input.name,p_email:input.email,p_phone:input.phone,p_age:input.age,p_notes:input.notes ?? ""
     });
-    return out(200,{...result,alias,receipt_token:receipt});
+    return out(200,{...result,alias,account_holder:accountHolder,receipt_token:receipt});
   } catch (error) {
     const message = error instanceof Error ? error.message : "";
     const safe = ["Hay demasiadas reservas temporales. Volvé a intentar en unos minutos.","Datos inválidos","Servicio no disponible","Horario no disponible","El horario ya está ocupado","Ya existe una reserva pendiente para ese correo"];
