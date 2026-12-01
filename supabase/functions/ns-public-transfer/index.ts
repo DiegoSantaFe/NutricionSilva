@@ -41,7 +41,7 @@ async function db(path: string, payload?: unknown) {
   });
   const data = await response.json().catch(() => null);
   if (!response.ok) {
-    const allowed = ["Hay demasiadas reservas temporales. Volvé a intentar en unos minutos.", "Datos inválidos", "Servicio no disponible", "Horario no disponible", "El horario ya está ocupado", "Ya existe una reserva pendiente para ese correo"];
+    const allowed = ["Hay demasiadas reservas temporales. Volvé a intentar en unos minutos.", "Datos inválidos","El pago supera el saldo o el turno no admite ese medio de pago","El pago ya fue registrado con otros datos", "Servicio no disponible", "Horario no disponible", "El horario ya está ocupado", "Ya existe una reserva pendiente para ese correo"];
     throw Error(allowed.includes(data?.message) ? data.message : "No se pudo completar la operación.");
   }
   return data;
@@ -149,6 +149,19 @@ Deno.serve(async request => {
       const receipt = await signed.json();
       return out(200,{url:base+"/storage/v1"+receipt.signedURL});
     }
+    if (input.action === "balance") {
+      if (!await staff(request)) return out(403,{error:"Acceso restringido."});
+      if (!uuidPattern.test(input.booking ?? "") || !uuidPattern.test(input.request_id ?? "") ||
+          !["cash","transfer"].includes(input.method) || !Number.isSafeInteger(input.amount) ||
+          input.amount <= 0 || input.amount > 2147483647) {
+        return out(400,{error:"Revisá el importe y el medio de pago."});
+      }
+      return out(200,await db("rpc/ns_public_transfer_action",{
+        p_booking:input.booking,p_receipt_hash:null,
+        p_action:input.method==="cash"?"cash":"balance_transfer",
+        p_amount:input.amount,p_reference:"balance-"+input.request_id
+      }));
+    }
     if (input.action === "review") {
       if (!await staff(request)) return out(403,{error:"Acceso restringido."});
       if (!uuidPattern.test(input.booking ?? "") || !uuidPattern.test(input.payment ?? "") ||
@@ -190,7 +203,7 @@ Deno.serve(async request => {
     return out(200,{...result,alias,account_holder:accountHolder,receipt_token:receipt});
   } catch (error) {
     const message = error instanceof Error ? error.message : "";
-    const safe = ["Hay demasiadas reservas temporales. Volvé a intentar en unos minutos.","Datos inválidos","Servicio no disponible","Horario no disponible","El horario ya está ocupado","Ya existe una reserva pendiente para ese correo"];
+    const safe = ["Hay demasiadas reservas temporales. Volvé a intentar en unos minutos.","Datos inválidos","El pago supera el saldo o el turno no admite ese medio de pago","El pago ya fue registrado con otros datos","Servicio no disponible","Horario no disponible","El horario ya está ocupado","Ya existe una reserva pendiente para ese correo"];
     return out(409,{error:safe.includes(message)?message:"No se pudo completar la operación."});
   }
 });
