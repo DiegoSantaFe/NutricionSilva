@@ -19,9 +19,10 @@ await db("ns_mail_queue?state=eq.sending&claimed_at=lt."+encodeURIComponent(new 
 const recent=await db("ns_mail_queue?select=id&claimed_at=gte."+encodeURIComponent(new Date(Date.now()-3600000).toISOString())+"&limit=17");if(recent.length>=17)return out(200,{processed:0,limited:true});
 const token=await access(),jobs=await db("rpc/ns_mail_claim","POST",{});let processed=0;
 for(const j of jobs){let attempted=false;const patch=(v:unknown)=>db("ns_mail_queue?id=eq."+j.id,"PATCH",v);try{
-const b=(await db("ns_bookings?select=id,is_test,site,service,starts_at,status,price,paid,code&id=eq."+j.booking_id))[0],t=(await db("ns_mail_templates?select=enabled,subject,body&kind=eq."+j.kind))[0],fresh=(await db("ns_mail_settings?select=automatic_enabled,test_recipient&id=eq.1"))[0];
+const b=(await db("ns_bookings?select=id,is_test,site,service,starts_at,status,price,paid,code,patient_email,patient_name&id=eq."+j.booking_id))[0],t=(await db("ns_mail_templates?select=enabled,subject,body&kind=eq."+j.kind))[0],fresh=(await db("ns_mail_settings?select=automatic_enabled,test_recipient&id=eq.1"))[0];
 if(!fresh?.automatic_enabled){await patch({state:"pending",claimed_at:null});continue}
-if(!b?.is_test||!j.is_test||!t?.enabled||!emailOk(fresh.test_recipient)){await patch({state:"skipped",last_error:"Reserva o plantilla no habilitada"});continue}
+const recipient=j.is_test?fresh.test_recipient:j.kind==="professional_receipt"?sender:b?.patient_email;
+if(!b||b.is_test!==j.is_test||!t?.enabled||!emailOk(recipient)){await patch({state:"skipped",last_error:"Reserva o plantilla no habilitada"});continue}
 // A receipt is an event. It still occurred if the professional reviewed it before this worker ran.
 const staleStatus=j.kind==="professional_receipt"?false:b.status!==j.event_status;
 if(staleStatus||(j.kind!=="professional_receipt"&&Date.parse(b.starts_at)!==Date.parse(j.booking_start))||(j.kind==="reminder"&&Date.parse(b.starts_at)<=Date.now())||(j.kind==="balance"&&b.paid>=b.price)){await patch({state:"skipped",last_error:"Notificación desactualizada"});continue}
@@ -33,10 +34,10 @@ const token=hex(await crypto.subtle.sign("HMAC",hmac,enc.encode("ns-manage-mail-
 const digest=hex(await crypto.subtle.digest("SHA-256",enc.encode(token)));
 if(await db("rpc/ns_mail_register_manage_hash","POST",{p_booking:b.id,p_hash:digest})===true)link=origin+"/#gestionar/"+token;
 }
-const vars:Record<string,string>={servicio:b.service,sede:b.site,fecha:new Date(j.kind==="professional_receipt"?j.booking_start:b.starts_at).toLocaleString("es-AR",{timeZone:"America/Argentina/Cordoba"}),codigo:b.code,saldo:new Intl.NumberFormat("es-AR",{style:"currency",currency:"ARS"}).format(Math.max(0,b.price-b.paid)),nombre:"Paciente ficticio",enlace:link};
-const render=(v:string)=>v.replace(/\{\{([a-z_]+)\}\}/g,(_,k)=>vars[k]??"["+k+"]");const subject="[PRUEBA] "+render(t.subject).replace(/[\r\n]/g," "),body="Notificación automática de prueba. No corresponde a una reserva ni pago real.\r\n\r\n"+render(t.body);
-await patch({recipient:fresh.test_recipient});
-const mime=["From: "+sender,"To: "+fresh.test_recipient,"Subject: =?UTF-8?B?"+base64(subject)+"?=","MIME-Version: 1.0","Content-Type: text/plain; charset=UTF-8","Content-Transfer-Encoding: base64","",base64(body)].join("\r\n");
+const vars:Record<string,string>={servicio:b.service,sede:b.site,fecha:new Date(j.kind==="professional_receipt"?j.booking_start:b.starts_at).toLocaleString("es-AR",{timeZone:"America/Argentina/Cordoba"}),codigo:b.code,saldo:new Intl.NumberFormat("es-AR",{style:"currency",currency:"ARS"}).format(Math.max(0,b.price-b.paid)),nombre:j.is_test?"Paciente ficticio":b.patient_name,enlace:link};
+const render=(v:string)=>v.replace(/\{\{([a-z_]+)\}\}/g,(_,k)=>vars[k]??"["+k+"]");const subject=(j.is_test?"[PRUEBA] ":"")+render(t.subject).replace(/[\r\n]/g," "),body=(j.is_test?"Notificación automática de prueba. No corresponde a una reserva ni pago real.\r\n\r\n":"")+render(t.body);
+await patch({recipient});
+const mime=["From: "+sender,"To: "+recipient,"Subject: =?UTF-8?B?"+base64(subject)+"?=","MIME-Version: 1.0","Content-Type: text/plain; charset=UTF-8","Content-Transfer-Encoding: base64","",base64(body)].join("\r\n");
 attempted=true;const r=await fetch("https://gmail.googleapis.com/gmail/v1/users/me/messages/send",{method:"POST",headers:{Authorization:"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify({raw:base64(mime).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")}),signal:AbortSignal.timeout(20000)});
 if(!r.ok){await patch({state:r.status>=500?"uncertain":"failed",last_error:"Gmail HTTP "+r.status});continue}const g=await r.json();if(!g.id)throw Error("Respuesta sin identificador");await patch({state:"sent",sent_at:new Date().toISOString(),gmail_message_id:g.id});processed++;
 }catch{try{await patch({state:attempted?"uncertain":"failed",last_error:"No se pudo confirmar la operación"})}catch{}}}
