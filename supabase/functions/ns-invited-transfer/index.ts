@@ -135,6 +135,29 @@ Deno.serve(async request => {
       await db("rpc/ns_issue_transfer_invitation",{p_hash:await hashToken(token),p_recipient:input.email.trim()});
       return out(200,{url:origin + "/#turnos/invitacion/" + token});
     }
+    if (input.action === "list" || input.action === "view") {
+      if (!await staff(request)) return out(403,{error:"Acceso restringido."});
+      if (!uuidPattern.test(input.booking ?? "")) return out(400,{error:"Reserva inválida."});
+      const bookings = await db("ns_bookings?select=id&id=eq."+input.booking+"&is_test=eq.false");
+      if (bookings.length !== 1) return out(404,{error:"Reserva no disponible."});
+      if (input.action === "list") return out(200,{payments:await db(
+        "ns_payments?select=id,amount,method,status,receipt_path&booking_id=eq."+input.booking+"&order=created_at.desc"
+      )});
+      if (!uuidPattern.test(input.payment ?? "")) return out(400,{error:"Pago inválido."});
+      const payments = await db("ns_payments?select=receipt_path&id=eq."+input.payment+"&booking_id=eq."+input.booking);
+      const path = payments[0]?.receipt_path;
+      if (typeof path !== "string" || !path.startsWith(input.booking+"/") ||
+          !uuidPattern.test(path.slice(input.booking.length+1))) {
+        return out(404,{error:"Comprobante no disponible."});
+      }
+      const signed = await fetch(base+"/storage/v1/object/sign/ns-receipts/"+path,{
+        method:"POST",headers:{...authHeaders,"Content-Type":"application/json"},
+        body:JSON.stringify({expiresIn:60}),signal:AbortSignal.timeout(8000)
+      });
+      if (!signed.ok) return out(503,{error:"No se pudo abrir el comprobante."});
+      const receipt = await signed.json();
+      return out(200,{url:base+"/storage/v1"+receipt.signedURL});
+    }
     if (input.action === "review") {
       if (!await staff(request)) return out(403,{error:"Acceso restringido."});
       if (!uuidPattern.test(input.booking ?? "") || !uuidPattern.test(input.payment ?? "") ||
