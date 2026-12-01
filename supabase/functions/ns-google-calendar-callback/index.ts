@@ -4,7 +4,7 @@ const headers={"Access-Control-Allow-Origin":origin,"Access-Control-Allow-Method
 const out=(status:number,data:unknown)=>new Response(JSON.stringify(data),{status,headers});
 async function db(path:string,method="GET",body?:unknown){const r=await fetch(base+"/rest/v1/"+path,{method,headers:{apikey:key,Authorization:"Bearer "+key,"Content-Type":"application/json",Prefer:"return=representation,resolution=merge-duplicates"},body:body===undefined?undefined:JSON.stringify(body)});if(!r.ok)throw Error("Database error");return await r.json()}
 function done(ok:boolean){return new Response(null,{status:303,headers:{Location:origin+"/?calendar="+(ok?"connected":"error")+"#inicio","Cache-Control":"no-store","Referrer-Policy":"no-referrer"}})}
-async function blockCalendar(input: { start?: string; end?: string; requestId?: string }) {
+async function blockCalendar(input: { start?: string; end?: string; requestId?: string; action?: string }) {
   const now = Date.now();
   const format = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:00-03:00$/;
   const start = new Date(input.start ?? "");
@@ -42,6 +42,27 @@ async function blockCalendar(input: { start?: string; end?: string; requestId?: 
   const eventsUrl = "https://www.googleapis.com/calendar/v3/calendars/primary/events";
   const eventId = "b" + input.requestId;
   const authHeaders = { Authorization: "Bearer " + access_token };
+  if (input.action === "unblock") {
+    const params = new URLSearchParams({
+      timeMin: start.toISOString(), timeMax: end.toISOString(),
+      q: "Horario personal bloqueado", maxResults: "50"
+    });
+    const lookup = await fetch(eventsUrl + "?" + params, { headers: authHeaders, signal: AbortSignal.timeout(12000) });
+    if (!lookup.ok) return out(503, { error: "No se pudo consultar el bloqueo en Google Calendar." });
+    const result = await lookup.json();
+    const matches = (result.items ?? []).filter((event: {
+      id?: string; summary?: string; start?: { dateTime?: string }; end?: { dateTime?: string };
+    }) => /^b[0-9a-f]{32}$/.test(event.id ?? "") && event.summary === "Horario personal bloqueado" &&
+      Date.parse(event.start?.dateTime ?? "") === +start && Date.parse(event.end?.dateTime ?? "") === +end);
+    if (result.nextPageToken || matches.length !== 1) {
+      return out(409, { error: "No se encontró un único bloqueo con ese inicio y fin. Revisá Google Calendar." });
+    }
+    const removal = await fetch(eventsUrl + "/" + matches[0].id, {
+      method: "DELETE", headers: authHeaders, signal: AbortSignal.timeout(12000)
+    });
+    if (!removal.ok) return out(503, { error: "No se pudo liberar el horario en Google Calendar." });
+    return out(200, { blocked: false });
+  }
   const query = new URLSearchParams({
     select: "id", starts_at: "lt." + end.toISOString(), ends_at: "gt." + start.toISOString(),
     or: "(status.in.(confirmed,pending_review,attended),and(status.eq.hold,expires_at.gt." + new Date(now).toISOString() + "))",
@@ -79,7 +100,7 @@ if(req.headers.get("origin")!==origin)return out(403,{error:"Origen inválido"})
 const auth=await fetch(base+"/auth/v1/user",{headers:{apikey:key,Authorization:req.headers.get("authorization")||""}});
 if(!auth.ok)return out(401,{error:"Sesión inválida"});const user=await auth.json();if(user.email!=="francisco.silva.sfe@gmail.com"||!user.email_confirmed_at)return out(403,{error:"Acceso restringido"});
 const input=await req.json();if(input.action==="status"){const rows=await db("ns_google_connection?select=id,updated_at,gmail_authorized&id=eq.1");return out(200,{connected:rows.length===1,gmail_authorized:rows[0]?.gmail_authorized===true,updated_at:rows[0]?.updated_at})}
-if(input.action==="block")return await blockCalendar(input);
+if(input.action==="block"||input.action==="unblock")return await blockCalendar(input);
 if(input.action!=="start")return out(400,{error:"Acción inválida"});
 const state=random(),verifier=random();await db("ns_google_oauth_state?expires_at=lt."+encodeURIComponent(new Date().toISOString()),"DELETE");await db("ns_google_oauth_state","POST",{state_hash:await hash(state),verifier,expires_at:new Date(Date.now()+600000).toISOString()});
 const p=new URLSearchParams({client_id:client,redirect_uri:redirect,response_type:"code",scope:"openid email https://www.googleapis.com/auth/calendar.events https://www.googleapis.com/auth/calendar.freebusy https://www.googleapis.com/auth/gmail.send",access_type:"offline",prompt:"consent",login_hint:"nutri.silvadeolazabal@gmail.com",state,code_challenge:await hash(verifier),code_challenge_method:"S256"});
