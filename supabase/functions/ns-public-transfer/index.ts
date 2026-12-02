@@ -183,11 +183,8 @@ Deno.serve(async request => {
     const site = config?.find((item:any)=>item.name===input.site && item.enabled!==false && !item.archived);
     const service = site?.services.find((item:any)=>item.name===input.service && item.enabled!==false);
     const combined = input.service === "Consulta nutricional + Antropometría";
-    const enabledService = (location:any, name:string) => location?.services.find(
-      (item:any) => item.name === name && item.enabled !== false
-    );
     const online = config?.find((item:any) => item.name === "Online" && item.enabled !== false && !item.archived);
-    const duration = Number(combined ? enabledService(online, "Consulta nutricional")?.duration : service?.duration);
+    const duration = Number(combined || input.service === "Consulta nutricional" ? online?.services.find((item:any)=>item.name==="Consulta nutricional")?.duration : service?.duration);
     const slots = [{start, duration}];
     if (combined) {
       const second = new Date(input.anthropometry_start);
@@ -195,7 +192,7 @@ Deno.serve(async request => {
           !Number.isFinite(+second) || +second <= Date.now() || +second > Date.now()+180*86400000) {
         return out(400,{error:"Elegí un horario válido para la antropometría."});
       }
-      slots.push({start:second,duration:Number(enabledService(site,"Antropometría")?.duration)});
+      slots.push({start:second,duration:Number(site?.services.find((item:any)=>item.name==="Antropometría")?.duration)});
     }
     if (!service || slots.some(slot=>!Number.isInteger(slot.duration) || slot.duration <= 0)) {
       return out(409,{error:"Servicio no disponible."});
