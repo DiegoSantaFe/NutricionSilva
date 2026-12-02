@@ -9,7 +9,7 @@
 <section class="section-pad faq" id="preguntas"><p class="tag" data-home-text="t31">Información útil</p><h2 data-home-text="t32">Preguntas frecuentes</h2><details><summary data-home-text="t33">¿Qué es una antropometría?</summary><p data-home-text="t34">Es una evaluación de medidas corporales, como perímetros, pliegues cutáneos y otras dimensiones, que permite estimar aspectos de la composición corporal y hacer un seguimiento de los cambios.</p></details><details><summary data-home-text="t35">¿Cómo debo asistir a una antropometría?</summary><p data-home-text="t36">Usá ropa cómoda, preferentemente short y, cuando corresponda, top deportivo que deje accesible la espalda. Esto facilita la toma de mediciones.</p></details><details><summary data-home-text="t37">¿Puedo realizar una consulta online?</summary><p data-home-text="t38">Sí. La consulta nutricional puede realizarse de manera virtual. Las mediciones antropométricas requieren atención presencial.</p></details><details><summary data-home-text="t39">¿Cómo se abona una consulta?</summary><p data-home-text="t40">La agenda está preparada para ofrecer el pago de una seña o del importe total según el servicio. Los medios de pago se habilitarán al iniciar las reservas online.</p></details><details><summary data-home-text="t41">¿Cómo cambio o cancelo un turno?</summary><p data-home-text="t42">Las condiciones y los pasos para gestionar una reserva estarán disponibles antes de confirmar el turno. La gestión online todavía no está habilitada.</p></details></section>
 <section id="contacto" class="contact"><p class="tag" data-home-text="t43">Contacto</p><h2 data-home-text="t44">Hablemos de tus objetivos</h2><p data-home-text="t45">Santa Fe, Argentina · Nutrición y antropometría</p><div class="contact-links"><a href="https://www.instagram.com/nutricion.silva/" target="_blank" rel="noopener noreferrer"><svg class="contact-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/></svg><span data-home-text="t46">Instagram · @nutricion.silva</span></a><a href="https://wa.me/5493425994282" target="_blank" rel="noopener noreferrer"><svg class="contact-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 11.8a8.5 8.5 0 0 1-12.7 7.4L3 21l1.7-4.7a8.5 8.5 0 1 1 15.8-4.5Z"/><path d="M8.1 7.5c-.7.4-.9 1.3-.4 2.6 1.1 2.9 3.5 5 6.2 5.8 1.1.3 2.1-.1 2.5-1l.2-.7-2.7-1.3-.9 1c-1.4-.6-2.5-1.7-3.1-3.1l.8-.9-1.1-2.5Z"/></svg><span data-home-text="t47">WhatsApp</span></a><a href="mailto:nutri.silvadeolazabal@gmail.com"><svg class="contact-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><span data-home-text="t48">Correo electrónico</span></a></div></section></section><section id="turnos" class="section-pad hide"><a class="back-home" href="#inicio">← Volver a la página principal</a><div class="booking-wrap"><p class="tag">Agenda profesional</p><h1>Reservá tu turno</h1><p id="chosenService" class="tag"></p><p>Elegí dónde atenderte y encontrá un horario que se adapte a vos.</p><div class="panel"><h2>1. Lugar de atención</h2><select id="sites" aria-label="Lugar de atención"></select><h2>2. Servicio</h2><select id="service"></select><h2>3. Fecha y horario</h2><label id="dateLabel">Elegí la fecha de tu turno</label><input type="hidden" id="date"><div id="calendar" class="booking-calendar" role="group" aria-labelledby="dateLabel"><div class="cal-nav"><button type="button" id="calPrev" class="secondary" aria-label="Mes anterior">‹</button><strong id="calMonth" aria-live="polite"></strong><button type="button" id="calNext" class="secondary" aria-label="Mes siguiente">›</button></div><div class="cal-grid" aria-hidden="true"><span>Lun</span><span>Mar</span><span>Mié</span><span>Jue</span><span>Vie</span><span>Sáb</span><span>Dom</span></div><div id="calDays" class="cal-grid"></div><p id="calNote" class="smallnote" aria-live="polite"></p></div><label for="hours">Elegí el horario</label><select id="hours" disabled><option value="">Seleccioná primero una fecha</option></select><p id="hint" role="status" aria-live="polite"></p><fieldset id="combinedOnline" class="hide">
 <legend>Consulta nutricional online</legend>
-<label for="onlineDate">Fecha de la consulta</label><input type="date" id="onlineDate">
+<label id="onlineDateLabel">Elegí la fecha de la consulta</label><input type="hidden" id="onlineDate"><div id="onlineCalendar" class="booking-calendar" role="group" aria-labelledby="onlineDateLabel"><div class="cal-nav"><button type="button" id="onlinePrev" class="secondary" aria-label="Mes anterior">‹</button><strong id="onlineMonth" aria-live="polite"></strong><button type="button" id="onlineNext" class="secondary" aria-label="Mes siguiente">›</button></div><div class="cal-grid" aria-hidden="true"><span>Lun</span><span>Mar</span><span>Mié</span><span>Jue</span><span>Vie</span><span>Sáb</span><span>Dom</span></div><div id="onlineDays" class="cal-grid"></div><p id="onlineNote" class="smallnote" aria-live="polite"></p></div>
 <label for="onlineHour">Horario de la consulta</label><select id="onlineHour" disabled></select>
 <p id="onlineHint" role="status"></p>
 </fieldset></div><div class="panel"><h2>4. Datos del paciente</h2><p class="notice" id="patientNotice">Podés completar el formulario con datos ficticios. Por ahora no se envían ni guardan datos personales.</p><form id="patientForm" autocomplete="off"><fieldset id="patientFields" style="border:0;padding:0;margin:0;min-width:0"><label for="patientName">Nombre y apellido *</label><input id="patientName" required maxlength="120" placeholder="Nombre completo"><div class="grid"><div><label for="patientPhone">Teléfono / WhatsApp *</label><input id="patientPhone" type="tel" required maxlength="32" placeholder="Código de área y número"></div><div><label for="patientAge">Edad (años) *</label><input id="patientAge" type="number" min="0" max="120" step="1" required></div></div><label for="patientEmail">Correo electrónico *</label><input id="patientEmail" type="email" required maxlength="254"><label for="patientNotes">Observaciones (opcional)</label><textarea id="patientNotes" maxlength="500" rows="3" placeholder="Información adicional sobre el turno" style="width:100%;font:inherit;border:1px solid #c6cfc8;border-radius:9px;padding:12px"></textarea><p><small>El correo se utilizará para confirmar y gestionar la reserva. No incluyas información clínica en las observaciones.</small></p></fieldset></form></div><div class="panel"><h2>5. Elegí cómo abonar</h2><div class="grid"><button class="choice active" id="partial">Abonar seña</button><button class="choice" id="full">Abonar totalidad</button></div><div class="line">Valor del servicio<strong id="total"></strong></div><div class="line">A abonar ahora<strong id="now"></strong></div><div class="line">Saldo posterior<strong id="balance"></strong></div><label for="paymentMethod">Medio de pago inicial</label><select id="paymentMethod"><option>Transferencia bancaria</option></select><p id="paymentHelp"><small>Transferencia directa, sin recargo del sitio. El comprobante será verificado manualmente por el profesional. El saldo podrá abonarse por transferencia o en efectivo en la consulta presencial.</small></p><p><button id="preview" disabled>Consultar resumen</button></p><p id="result" role="status"></p></div><div id="invitedReceiptPanel" class="panel hide">
@@ -321,55 +321,97 @@ async function invitedCall(payload, token) {
 
 function bookingStart(date,hour){return date+'T'+hour+':00-03:00'}
 function isCombined(){return site>=0&&$('service').value!==''&&current()?.name===routes.integral}
-let onlineRequest=0;
+let onlineRequest=0, onlineMonth='', onlineStatus='', onlineBusy=[];
 function resetCombinedPicker(){
   onlineRequest++;
-  $('onlineDate').value='';
-  $('onlineHour').replaceChildren(new Option('Elegí primero una fecha',''));
-  $('onlineHour').disabled=true;
-  $('onlineHint').textContent='';
+  onlineMonth='';
+  onlineBusy=[];
+  selectOnlineDate('');
 }
+function onlineHours(date){
+  const location=data.find(s=>s.name==='Online'&&eligible(s));
+  const duration=Number(location?.services.find(s=>s.name===routes.consulta&&s.enabled!==false)?.duration);
+  const day=new Date(date+'T12:00:00Z').getUTCDay();
+  if(!Number.isInteger(duration)||duration<=0||!location.days.includes(day)||(location.blocked||[]).includes(date))return [];
+  const choices=new Set();
+  for(const [from,to] of location.blocks){
+    for(let minute=Number(from);minute+duration<=Number(to);minute+=duration){
+      const hour=String(Math.floor(minute/60)).padStart(2,'0')+':'+String(minute%60).padStart(2,'0');
+      const start=Date.parse(bookingStart(date,hour)),end=start+duration*60000;
+      if(start>Date.now()&&start<=Date.now()+180*86400000&&!onlineBusy.some(([a,b])=>start<b&&end>a))choices.add(hour);
+    }
+  }
+  return [...choices].sort();
+}
+function renderOnlineCalendar(){
+  const [year,month]=onlineMonth.split('-').map(Number);
+  const first=new Date(Date.UTC(year,month-1,1)),count=new Date(Date.UTC(year,month,0)).getUTCDate();
+  const grid=$('onlineDays');
+  grid.replaceChildren();
+  $('onlineMonth').textContent=new Intl.DateTimeFormat('es-AR',{month:'long',year:'numeric',timeZone:'UTC'}).format(first);
+  $('onlinePrev').disabled=onlineMonth<=localToday().slice(0,7);
+  $('onlineNext').disabled=onlineMonth>=new Date(Date.now()+180*86400000).toISOString().slice(0,7);
+  for(let i=0;i<(first.getUTCDay()+6)%7;i++)grid.append(document.createElement('span'));
+  let enabled=0;
+  for(let day=1;day<=count;day++){
+    const date=onlineMonth+'-'+String(day).padStart(2,'0');
+    const button=document.createElement('button');
+    button.type='button';
+    button.textContent=day;
+    button.disabled=!!onlineStatus||!onlineHours(date).length;
+    if(button.disabled)button.style.visibility='hidden';
+    else enabled++;
+    const active=date===$('onlineDate').value;
+    button.classList.toggle('active',active);
+    button.setAttribute('aria-pressed',String(active));
+    button.setAttribute('aria-label',new Intl.DateTimeFormat('es-AR',{dateStyle:'full',timeZone:'UTC'}).format(new Date(date+'T12:00:00Z')));
+    button.onclick=()=>{selectOnlineDate(date);renderOnlineCalendar()};
+    grid.append(button);
+  }
+  $('onlineNote').textContent=onlineStatus||(enabled?'Los días en verde tienen horarios disponibles.':'No hay días habilitados en este mes.');
+}
+function selectOnlineDate(date){
+  $('onlineDate').value=date;
+  const hours=$('onlineHour'), choices=date?onlineHours(date):[];
+  hours.replaceChildren(new Option(date?'Elegí un horario':'Elegí primero una fecha',''),...choices.map(h=>new Option(h+' hs.',h)));
+  hours.disabled=!choices.length;
+  $('onlineHint').textContent='';
+  if(date)$('preview').disabled=true;
+}
+async function loadOnlineMonth(month){
+  const seq=++onlineRequest;
+  onlineMonth=month;
+  onlineStatus='Consultando disponibilidad…';
+  onlineBusy=[];
+  selectOnlineDate('');
+  $('preview').disabled=true;
+  renderOnlineCalendar();
+  try{
+    const res=await fetch(BASE+'/functions/v1/ns-availability?month='+encodeURIComponent(month),{headers:{apikey:KEY},cache:'no-store'});
+    const busy=await res.json();
+    if(seq!==onlineRequest)return;
+    if(!res.ok||!Array.isArray(busy)||busy.some(x=>!Array.isArray(x)||x.length!==2||x.some(t=>!Number.isFinite(Date.parse(t)))))throw Error('No se pudo verificar la disponibilidad. Cambiá de mes para reintentar.');
+    onlineBusy=busy.map(x=>x.map(Date.parse));
+    onlineStatus='';
+  }catch(error){
+    if(seq!==onlineRequest)return;
+    onlineStatus=error.message;
+  }
+  renderOnlineCalendar();
+}
+function moveOnlineMonth(delta){
+  const [year,month]=onlineMonth.split('-').map(Number);
+  loadOnlineMonth(new Date(Date.UTC(year,month-1+delta,1)).toISOString().slice(0,7));
+}
+$('onlinePrev').onclick=()=>moveOnlineMonth(-1);
+$('onlineNext').onclick=()=>moveOnlineMonth(1);
 function updateCombinedPicker(){
   const combined=isCombined();
   $('combinedOnline').classList.toggle('hide',!combined);
+  $('dateLabel').textContent=combined?'Elegí la fecha de la antropometría presencial':'Elegí la fecha de tu turno';
   document.querySelector('label[for="hours"]').textContent=combined?'Horario de antropometría presencial':'Elegí el horario';
-  $('onlineDate').min=localToday();
-  $('onlineDate').max=new Date(Date.now()+180*86400000).toISOString().slice(0,10);
+  if(combined&&!onlineMonth)loadOnlineMonth(localToday().slice(0,7));
 }
-$('onlineDate').onchange=async()=>{
-  const seq=++onlineRequest,date=$('onlineDate').value,hours=$('onlineHour'),hint=$('onlineHint');
-  hours.replaceChildren(new Option('Elegí un horario',''));
-  hours.disabled=true;
-  $('preview').disabled=true;
-  hint.textContent='';
-  if(!date||date<localToday()||date>$('onlineDate').max)return;
-  const location=data.find(s=>s.name==='Online'&&eligible(s));
-  const duration=Number(location?.services.find(s=>s.name===routes.consulta&&s.enabled!==false)?.duration);
-  if(!Number.isInteger(duration)||duration<=0)return;
-  hint.textContent='Consultando disponibilidad…';
-  try{
-    const res=await fetch(BASE+'/functions/v1/ns-availability?month='+encodeURIComponent(date.slice(0,7)),{headers:{apikey:KEY},cache:'no-store'});
-    const busy=await res.json();
-    if(seq!==onlineRequest)return;
-    if(!res.ok||!Array.isArray(busy)||busy.some(x=>!Array.isArray(x)||x.length!==2||x.some(t=>!Number.isFinite(Date.parse(t)))))throw Error('Disponibilidad no verificable');
-    const day=new Date(date+'T12:00:00Z').getUTCDay();
-    const choices=new Set();
-    if(location.days.includes(day)&&!(location.blocked||[]).includes(date)){
-      for(const [from,to] of location.blocks){
-        for(let minute=Number(from);minute+duration<=Number(to);minute+=duration){
-          const hour=String(Math.floor(minute/60)).padStart(2,'0')+':'+String(minute%60).padStart(2,'0');
-          const start=Date.parse(bookingStart(date,hour)),end=start+duration*60000;
-          if(start>Date.now()&&!busy.some(([a,b])=>start<Date.parse(b)&&end>Date.parse(a)))choices.add(hour);
-        }
-      }
-    }
-    for(const choice of [...choices].sort())hours.add(new Option(choice+' hs.',choice));
-    hours.disabled=!choices.size;
-    hint.textContent=choices.size?'':'No hay horarios disponibles para esa fecha.';
-  }catch(error){
-    if(seq===onlineRequest)hint.textContent=error.message;
-  }
-};
 $('onlineHour').onchange=()=>{$('preview').disabled=!selected||!$('onlineHour').value};
 
 async function reserveTransfer() {
