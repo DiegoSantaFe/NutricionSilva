@@ -182,28 +182,47 @@ Deno.serve(async request => {
     const config = (await db("ns_settings?select=config&id=eq.1"))[0]?.config;
     const site = config?.find((item:any)=>item.name===input.site && item.enabled!==false && !item.archived);
     const service = site?.services.find((item:any)=>item.name===input.service && item.enabled!==false);
-    const duration = Number(service?.duration);
-    if (!Number.isInteger(duration) || duration <= 0) return out(409,{error:"Servicio no disponible."});
+    const combined = input.service === "Consulta nutricional + Antropometría";
+    const enabledService = (location:any, name:string) => location?.services.find(
+      (item:any) => item.name === name && item.enabled !== false
+    );
+    const online = config?.find((item:any) => item.name === "Online" && item.enabled !== false && !item.archived);
+    const duration = Number(combined ? enabledService(online, "Consulta nutricional")?.duration : service?.duration);
+    const slots = [{start, duration}];
+    if (combined) {
+      const second = new Date(input.anthropometry_start);
+      if (typeof input.anthropometry_start !== "string" || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:00-03:00$/.test(input.anthropometry_start) ||
+          !Number.isFinite(+second) || +second <= Date.now() || +second > Date.now()+180*86400000) {
+        return out(400,{error:"Elegí un horario válido para la antropometría."});
+      }
+      slots.push({start:second,duration:Number(enabledService(site,"Antropometría")?.duration)});
+    }
+    if (!service || slots.some(slot=>!Number.isInteger(slot.duration) || slot.duration <= 0)) {
+      return out(409,{error:"Servicio no disponible."});
+    }
     const paymentSettings = (await db("ns_payment_settings?select=alias,account_holder&id=eq.1"))[0];
     const alias = paymentSettings?.alias;
     const accountHolder = paymentSettings?.account_holder;
     if (typeof alias !== "string" || !alias.trim() || typeof accountHolder !== "string" || !accountHolder.trim()) return out(503,{error:"Transferencias aún no disponibles."});
-    const end = new Date(+start + duration*60000);
-    const busy = await googleBusy(start,end).catch(()=>null);
-    if (!busy) return out(503,{error:"No se pudo verificar Google Calendar."});
-    if (busy.some(([from,to]:string[])=>Date.parse(from)<+end && Date.parse(to)>+start)) {
-      return out(409,{error:"El horario ya no está disponible."});
-    }
+    const checkedSlots = await Promise.all(slots.map(async slot => {
+      const end = new Date(+slot.start + slot.duration*60000);
+      const busy = await googleBusy(slot.start,end).catch(()=>null);
+      return busy && !busy.some(([from,to]:string[])=>Date.parse(from)<+end && Date.parse(to)>+slot.start);
+    }));
+    if (checkedSlots.includes(null)) return out(503,{error:"No se pudo verificar Google Calendar."});
+    if (checkedSlots.includes(false)) return out(409,{error:"El horario ya no está disponible."});
     const receipt = randomToken();
-    const result = await db("rpc/ns_reserve_public_transfer",{
-      p_receipt_hash:await hashToken(receipt),
-      p_site:input.site,p_service:input.service,p_start:input.start,p_full:input.full,p_method:"transfer",
+    const rpc = combined ? "ns_reserve_combined_transfer" : "ns_reserve_public_transfer";
+    const appointment = combined ? {p_anthropometry_start:input.anthropometry_start} : {p_service:input.service};
+    const result = await db("rpc/"+rpc,{
+      ...appointment,p_receipt_hash:await hashToken(receipt),
+      p_site:input.site,p_start:input.start,p_full:input.full,p_method:"transfer",
       p_name:input.name,p_email:input.email,p_phone:input.phone,p_age:input.age,p_notes:input.notes ?? ""
     });
     return out(200,{...result,alias,account_holder:accountHolder,receipt_token:receipt});
   } catch (error) {
     const message = error instanceof Error ? error.message : "";
-    const safe = ["Hay demasiadas reservas temporales. Volvé a intentar en unos minutos.","Datos inválidos","El pago supera el saldo o el turno no admite ese medio de pago","El pago ya fue registrado con otros datos","Servicio no disponible","Horario no disponible","El horario ya está ocupado","Ya existe una reserva pendiente para ese correo"];
+    const safe = ["Hay demasiadas reservas temporales. Volvé a intentar en unos minutos.","Datos inválidos","El pago supera el saldo o el turno no admite ese medio de pago","El pago ya fue registrado con otros datos","Servicio no disponible","Horario no disponible","El horario ya está ocupado","Los dos horarios se superponen","Ya existe una reserva pendiente para ese correo"];
     return out(409,{error:safe.includes(message)?message:"No se pudo completar la operación."});
   }
 });
