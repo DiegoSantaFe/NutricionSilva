@@ -422,7 +422,11 @@ $('onlineNext').onclick=()=>moveOnlineMonth(1);
 function updateCombinedPicker(){
   const combined=isCombined();
   const anthropometry=site>=0&&$('service').value!==''&&current()?.name===routes.antropometria;
-  $('anthropometryNotice').classList.toggle('hide',!combined&&!anthropometry);
+  const notice=$('anthropometryNotice');
+  notice.textContent=combined
+    ? 'Las mediciones antropométricas se realizan en la sede desde la cual pedís turno, y la consulta nutricional es online.'
+    : 'Las mediciones antropométricas se realizan en la sede desde la cual pedís turno.';
+  notice.classList.toggle('hide',!combined&&!anthropometry);
   $('combinedOnline').classList.toggle('hide',!combined);
   $('dateLabel').textContent=combined?'Elegí la fecha de la antropometría presencial':'Elegí la fecha de tu turno';
   document.querySelector('label[for="hours"]').textContent=combined?'Horario de antropometría presencial':'Elegí el horario';
